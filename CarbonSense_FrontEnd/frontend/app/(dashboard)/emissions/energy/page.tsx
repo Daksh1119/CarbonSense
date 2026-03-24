@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import DashboardCard from "@/components/DashboardCard";
 import Button from "@/components/Button";
 import { Breadcrumb, BackButton } from "@/components/navigation";
-import { showSuccessToast, showErrorToast } from "@/lib/toast";
+import { showSuccessToast } from "@/lib/toast";
+import { energyFactors, getFactorOption } from "@/lib/emissions-factors";
+import { useEmissionsDraftStore } from "@/store";
 import {
   Zap,
   ArrowRight,
@@ -15,22 +17,44 @@ import {
 
 export default function EnergyPage() {
   const router = useRouter();
+  const { setEntry, entries } = useEmissionsDraftStore();
 
-  const [energyType, setEnergyType] = useState("Grid Electricity");
-  const [source, setSource] = useState("Mixed Grid Supply");
-  const [consumption, setConsumption] = useState("");
-  const [date, setDate] = useState("");
+  const defaultOption = entries.energy?.activityType
+    ? energyFactors.find((option) => option.label === entries.energy?.activityType)?.value || energyFactors[0].value
+    : energyFactors[0].value;
 
-  const estimatedImpact = consumption ? (parseFloat(consumption) * 0.233).toFixed(2) : "0.00";
+  const [energyType, setEnergyType] = useState(defaultOption);
+  const [source, setSource] = useState(entries.energy?.meta?.source || "Mixed Grid Supply");
+  const [consumption, setConsumption] = useState(entries.energy?.amount?.toString() || "");
+  const [date, setDate] = useState(entries.energy?.date || "");
+
+  const option = getFactorOption(energyFactors, energyType);
+  const consumptionValue = Number(consumption || 0);
+
+  const estimatedImpact = consumptionValue > 0
+    ? (consumptionValue * option.factorKgPerUnit).toFixed(2)
+    : "0.00";
   const trend = "-2.8%";
 
   const handleNext = () => {
-    if (!consumption || !date) {
-      showErrorToast("Please fill in all required fields");
-      return;
+    if (consumption && date) {
+      setEntry("energy", {
+        category: "energy",
+        activityType: option.label,
+        detail: `${consumptionValue.toLocaleString()} ${option.unit} • ${source}`,
+        amount: consumptionValue,
+        unit: option.unit,
+        date,
+        estimatedCo2Kg: Number(estimatedImpact),
+        meta: {
+          source,
+          activity_key: option.value,
+        },
+      });
+
+      showSuccessToast("Energy data saved!");
     }
 
-    showSuccessToast("Energy data saved!");
     router.push("/emissions/waste");
   };
 
@@ -72,28 +96,31 @@ export default function EnergyPage() {
         icon={<Zap className="size-5" />}
       >
         <div className="space-y-6">
+          <p className="text-xs text-slate-500">
+            Optional fields — add what you have now, or skip and return later.
+          </p>
           {/* Energy Type & Source */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Energy Type <span className="text-red-400">*</span>
+                Energy Type
               </label>
               <select
                 value={energyType}
                 onChange={(e) => setEnergyType(e.target.value)}
                 className="w-full px-4 py-3 bg-navy-muted border border-navy-border rounded-lg text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               >
-                <option>Grid Electricity</option>
-                <option>Renewable Energy</option>
-                <option>Natural Gas</option>
-                <option>Heating Oil</option>
-                <option>District Heating</option>
+                {energyFactors.map((factor) => (
+                  <option key={factor.value} value={factor.value}>
+                    {factor.label}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Source <span className="text-red-400">*</span>
+                Source
               </label>
               <select
                 value={source}
@@ -113,7 +140,7 @@ export default function EnergyPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Consumption <span className="text-red-400">*</span>
+                Consumption
               </label>
               <div className="relative">
                 <input
@@ -124,14 +151,14 @@ export default function EnergyPage() {
                   placeholder="0.00"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">
-                  kWh
+                  {option.unit}
                 </span>
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Billing Period <span className="text-red-400">*</span>
+                Billing Period
               </label>
               <input
                 type="date"
@@ -191,13 +218,21 @@ export default function EnergyPage() {
         >
           Previous: Transport
         </Button>
-        <Button
-          variant="primary"
-          icon={<ArrowRight className="size-4" />}
-          onClick={handleNext}
-        >
-          Next: Waste
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            onClick={() => router.push("/emissions/review")}
+          >
+            Review Now
+          </Button>
+          <Button
+            variant="primary"
+            icon={<ArrowRight className="size-4" />}
+            onClick={handleNext}
+          >
+            Next: Waste
+          </Button>
+        </div>
       </div>
     </div>
   );
