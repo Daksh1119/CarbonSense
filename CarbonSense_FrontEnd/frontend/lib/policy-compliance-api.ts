@@ -40,6 +40,39 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/* ── Session-lifetime cache ──────────────────────────────────
+ * Prevents redundant network calls for static policy data.
+ * Cache lives for the entire browser session (until page reload).
+ * Use evictPolicyCache() to force a re-fetch if data changes.
+ * ──────────────────────────────────────────────────────────── */
+
+const _cache = new Map<string, unknown>();
+const _inflight = new Map<string, Promise<unknown>>();
+
+async function cachedFetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const cacheKey = url;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey) as T;
+  if (_inflight.has(cacheKey)) return _inflight.get(cacheKey) as Promise<T>;
+
+  const promise = fetchJson<T>(url, init).then((data) => {
+    _cache.set(cacheKey, data);
+    _inflight.delete(cacheKey);
+    return data;
+  }).catch((err) => {
+    _inflight.delete(cacheKey);
+    throw err;
+  });
+
+  _inflight.set(cacheKey, promise);
+  return promise;
+}
+
+/** Clear all cached policy data — call after bulk updates. */
+export function evictPolicyCache(): void {
+  _cache.clear();
+  _inflight.clear();
+}
+
 export interface PolicyRecord {
   id: string;
   name: string;
@@ -164,7 +197,7 @@ export async function fetchPolicies(params?: {
     size: params?.size,
     total_emissions_kg: params?.totalEmissionsKg,
   });
-  const payload = await fetchJson<{ policies: PolicyRecord[] }>(url);
+  const payload = await cachedFetchJson<{ policies: PolicyRecord[] }>(url);
   return payload.policies || [];
 }
 
@@ -221,7 +254,7 @@ export async function fetchImpactSummary(): Promise<ImpactSummary> {
     organization_id: organizationId,
     user_id: userId,
   });
-  return fetchJson<ImpactSummary>(url);
+  return cachedFetchJson<ImpactSummary>(url);
 }
 
 export async function fetchBenchmark(industry = "sme"): Promise<BenchmarkSummary> {
@@ -231,7 +264,7 @@ export async function fetchBenchmark(industry = "sme"): Promise<BenchmarkSummary
     user_id: userId,
     industry,
   });
-  return fetchJson<BenchmarkSummary>(url);
+  return cachedFetchJson<BenchmarkSummary>(url);
 }
 
 export async function fetchComplianceScore(): Promise<ComplianceScoreRecord> {
@@ -240,7 +273,7 @@ export async function fetchComplianceScore(): Promise<ComplianceScoreRecord> {
     organization_id: organizationId,
     user_id: userId,
   });
-  const payload = await fetchJson<{ score: ComplianceScoreRecord }>(url);
+  const payload = await cachedFetchJson<{ score: ComplianceScoreRecord }>(url);
   return payload.score;
 }
 
@@ -260,7 +293,7 @@ export async function fetchPolicyById(policyId: string): Promise<PolicyRecord> {
   const url = buildUrl(`/policies/${policyId}`, {
     organization_id: organizationId,
   });
-  return fetchJson<PolicyRecord>(url);
+  return cachedFetchJson<PolicyRecord>(url);
 }
 
 export async function fetchRequirementById(requirementId: string): Promise<PolicyRequirementRecord> {
