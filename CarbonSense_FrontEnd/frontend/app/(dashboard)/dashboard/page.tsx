@@ -200,19 +200,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header with Breadcrumb */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white mb-2">Executive Dashboard</h1>
-          <Breadcrumb />
-        </div>
-        <Button 
-          onClick={() => router.push('/emissions')} 
-          icon={<Plus className="h-4 w-4" />}
-        >
-          Add Emission
-        </Button>
-      </div>
+
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

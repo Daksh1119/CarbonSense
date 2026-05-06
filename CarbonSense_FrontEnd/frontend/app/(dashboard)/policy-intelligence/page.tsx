@@ -19,6 +19,7 @@ import {
   type TopActionRecord,
 } from "@/lib/policy-compliance-api";
 import { getCurrentUserContext } from "@/lib/recommendations-api";
+import { getOfficialPolicyUrl } from "@/lib/policy-urls";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -27,6 +28,8 @@ import {
   Download,
   ExternalLink,
   Shield,
+  Loader2,
+  Link2,
 } from "lucide-react";
 
 function formatDate(value?: string | null): string {
@@ -96,16 +99,34 @@ export default function PolicyIntelligencePage() {
       try {
         setIsLoading(true);
         setError(null);
-        const [policyRows, actionRows, impactSummary, benchmarkSummary, results] = await Promise.all([
-          fetchPolicies({ activeOnly: true, organizationId, industry: "manufacturing", size: "sme", totalEmissionsKg: 0 }),
-          fetchTopActions(3),
-          fetchImpactSummary(),
-          fetchBenchmark("sme"),
-          fetchComplianceResults(),
-        ]);
+
+        // Policies are the critical load — fetch them first, never let
+        // secondary compliance endpoints kill the whole page.
+        const policyRows = await fetchPolicies({
+          activeOnly: true, organizationId, industry: "manufacturing",
+          size: "sme", totalEmissionsKg: 0,
+        }).catch(() => [] as PolicyRecord[]);
 
         if (!isMounted) return;
         setPolicies(policyRows);
+
+        // Best-effort: compliance data (these 401 without valid auth context)
+        const [actionRows, impactSummary, benchmarkSummary, results] = await Promise.all([
+          fetchTopActions(3).catch(() => [] as TopActionRecord[]),
+          fetchImpactSummary().catch(() => ({
+            organization_id: "", unlocked_rupees_estimate: 0,
+            pipeline_rupees_estimate: 0, unlocked_co2_kg_estimate: 0,
+            pipeline_co2_kg_estimate: 0,
+          })),
+          fetchBenchmark("sme").catch(() => ({
+            organization_id: "", industry: "sme", your_score: 0,
+            industry_baseline: 0, delta_vs_baseline: 0,
+            estimated_percentile: 50, method: "fallback",
+          })),
+          fetchComplianceResults().catch(() => []),
+        ]);
+
+        if (!isMounted) return;
         setTopActions(actionRows);
         setComplianceResults(results.map((row) => ({ id: row.id, requirement_id: row.requirement_id })));
         setImpact({
@@ -127,6 +148,11 @@ export default function PolicyIntelligencePage() {
             verifier: r.verified ? "Verified" : "Completed",
           }));
         setCompletedActions(completed);
+
+        // Only show error banner if policies themselves failed to load
+        if (policyRows.length === 0) {
+          setError("Live policy intelligence data is unavailable right now. Existing UI remains usable while services recover.");
+        }
       } catch (err) {
         if (!isMounted) return;
         setError(err instanceof Error ? err.message : "Failed to load policy intelligence data");
@@ -274,23 +300,101 @@ export default function PolicyIntelligencePage() {
           ) : null}
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visiblePolicyAlerts.map((policy) => (
-            <DashboardCard key={policy.id} title={policy.short_name || policy.name} subtitle={policy.description || policy.match_reason || "Policy detail"} className="hover:border-primary/30 transition-colors" headerAction={<div className="flex flex-wrap items-center gap-2"><Badge variant="info">Match {Math.round(policy.match_score || 0)}%</Badge><Badge variant="default">{String(policy.category || 'General').toUpperCase()}</Badge><Badge variant={String(policy.layer || 'core') === 'core' ? 'success' : 'warning'}>{String(policy.layer || 'core').toUpperCase()}</Badge></div>}>
-              <div className="space-y-4">
-                <div className="rounded-lg bg-navy-muted/40 p-3 text-sm text-slate-300">{policy.match_reason || 'Matched to your organization profile.'}</div>
-                <div className="h-2 rounded-full bg-navy-border">
-                  <div className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(8, Math.min(100, policy.match_score || 0))}%` }} />
+          {visiblePolicyAlerts.map((policy) => {
+            const isCompliant = (policy.status || "").toLowerCase() === "compliant";
+            const progress = policy.compliance_progress;
+            const pct = progress && progress.total > 0
+              ? Math.round((progress.completed / progress.total) * 100)
+              : 0;
+            const officialEntry = getOfficialPolicyUrl(policy.short_name, policy.name, policy.external_url);
+
+            return (
+              <DashboardCard
+                key={policy.id}
+                title={policy.short_name || policy.name}
+                subtitle={policy.description || policy.match_reason || "Matched to your org profile"}
+                className="hover:border-primary/30 transition-colors"
+                headerAction={
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="info">Match {Math.round(policy.match_score || 0)}%</Badge>
+                    <Badge variant="default">{String(policy.category || "General").toUpperCase()}</Badge>
+                    <Badge variant={isCompliant ? "success" : "warning"}>
+                      {isCompliant ? "COMPLIANT" : String(policy.layer || "CORE").toUpperCase()}
+                    </Badge>
+                  </div>
+                }
+              >
+                <div className="space-y-4">
+                  {/* Official source — always shows a working link */}
+                  <a
+                    href={officialEntry.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 w-fit rounded-full bg-teal-500/10 border border-teal-500/30 px-3 py-1 text-xs text-teal-300 hover:bg-teal-500/20 hover:text-teal-200 transition-colors"
+                  >
+                    <Link2 className="size-3" />
+                    {officialEntry.label}
+                    <ExternalLink className="size-3 ml-0.5 opacity-60" />
+                  </a>
+
+                  <div className="rounded-lg bg-navy-muted/40 p-3 text-sm text-slate-300">
+                    {policy.match_reason || "Matched based on your organization's emission activity and industry profile."}
+                  </div>
+
+                  {/* Real progress bar */}
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+                      <span>Compliance progress</span>
+                      <span>{progress ? `${progress.completed}/${progress.total}` : "0/0"} requirements</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-navy-border">
+                      <div
+                        className={`h-2 rounded-full transition-all ${isCompliant ? "bg-emerald-500" : "bg-primary"}`}
+                        style={{ width: `${Math.max(4, Math.min(100, pct || (policy.match_score || 0)))}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Key deadlines from real data */}
+                  {policy.key_deadlines && Object.entries(policy.key_deadlines).length > 0 && (
+                    <div className="text-xs text-slate-400">
+                      📅 {Object.entries(policy.key_deadlines).slice(0, 1).map(([k, v]) => (
+                        <span key={k}>{k}: <span className="text-slate-300">{formatDate(String(v))}</span></span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between text-xs text-slate-400">
+                    <span className={isCompliant ? "text-emerald-400 font-medium" : ""}>
+                      {isCompliant ? "✓ Compliant" : `Status: ${policy.status || "Applicable"}`}
+                    </span>
+                    {policy.effective_date && (
+                      <span>Effective: {formatDate(policy.effective_date)}</span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" onClick={() => openPolicy(policy)}>View Details</Button>
+                    <Button size="sm" variant="outline" onClick={() => openApply(policy)}>
+                      {(progress?.completed || 0) > 0 ? "Continue →" : "Start →"}
+                    </Button>
+                    {/* Official Doc — always links to the real government/authority website */}
+                    <a
+                      href={officialEntry.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-navy-border px-3 py-1.5 text-xs text-slate-300 hover:bg-navy-muted hover:text-white transition-colors"
+                    >
+                      <ExternalLink className="size-3" /> Official Doc
+                    </a>
+                    {policy.funding && (
+                      <Button size="sm" variant="outline" onClick={() => openFunding(policy)}>Funding</Button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-400"><span>Status: {policy.status || 'Applicable'}</span><span>{policy.compliance_progress?.completed || 0} / {policy.compliance_progress?.total || policy.requirements?.length || 0} complete</span></div>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => openPolicy(policy)}>View Details</Button>
-                  <Button size="sm" variant="outline" onClick={() => openApply(policy)}>Apply Now</Button>
-                  <Button size="sm" variant="ghost" onClick={() => openRead(policy)}>Read Policy Document</Button>
-                  <Button size="sm" variant="outline" onClick={() => openFunding(policy)}>View Funding</Button>
-                </div>
-              </div>
-            </DashboardCard>
-          ))}
+              </DashboardCard>
+            );
+          })}
           {!isLoading && policyAlerts.length === 0 ? <p className="text-sm text-slate-400">No policies returned for the current filter.</p> : null}
         </div>
       </div>
@@ -344,7 +448,7 @@ export default function PolicyIntelligencePage() {
       <PolicyDrawer policyId={selectedPolicy?.id || null} open={drawerOpen} onClose={() => setDrawerOpen(false)} onApplyNow={openApply} onReadDocument={openRead} onViewFunding={openFunding} />
       <ApplyNowModal isOpen={applyOpen} onClose={() => setApplyOpen(false)} policy={selectedPolicy ? { id: selectedPolicy.id, name: selectedPolicy.name, steps: selectedPolicy.steps } : null} resultIdByRequirementId={resultIdByRequirementId} />
       <FundingModal isOpen={fundingOpen} onClose={() => setFundingOpen(false)} policy={selectedPolicy ? { id: selectedPolicy.id, name: selectedPolicy.name, funding: selectedPolicy.funding } : null} />
-      <ReadPolicyModal isOpen={readOpen} onClose={() => setReadOpen(false)} policy={selectedPolicy ? { name: selectedPolicy.name, external_url: selectedPolicy.external_url, document_summary: selectedPolicy.document_summary } : null} />
+      <ReadPolicyModal isOpen={readOpen} onClose={() => setReadOpen(false)} policy={selectedPolicy ? { name: selectedPolicy.name, short_name: selectedPolicy.short_name, external_url: selectedPolicy.external_url, document_summary: selectedPolicy.document_summary } : null} />
     </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Search, Bell, FileDown, LogOut, User, ChevronDown } from "lucide-react";
-import ThemeToggle from "@/components/ui/ThemeToggle";
+import { Bell, LogOut, User, ChevronDown } from "lucide-react";
+
 import { useUserStore } from "@/store";
 import type { Role } from "@/lib/authHelpers";
 
@@ -68,26 +68,6 @@ export default function Navbar({
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
-          {/* Search */}
-          <div className="relative hidden lg:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search carbon data, reports, or policies..."
-              className="w-96 pl-10 pr-4 py-2 bg-navy-muted/50 border border-navy-border/50 rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
-            />
-          </div>
-
-          {/* Export Button */}
-          {showExportButton && (
-            <button className="px-4 py-2 bg-primary text-background-dark font-semibold text-sm rounded-lg hover:opacity-90 transition-opacity flex items-center gap-2">
-              <FileDown className="size-4" />
-              Export Report
-            </button>
-          )}
-
-          {/* Theme Toggle */}
-          <ThemeToggle variant="icon-only" />
 
           {/* Notifications */}
           <button className="relative p-2 text-slate-400 hover:text-white transition-colors">

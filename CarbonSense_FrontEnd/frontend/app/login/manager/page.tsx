@@ -161,10 +161,14 @@ export default function ManagerLoginPage() {
               <GoogleSignInButton onClick={handleGoogleSignIn} />
             </div>
 
-            <div className="text-center">
+            <div className="text-center space-y-2">
               <button type="button" onClick={handlePasswordReset} className="text-sm text-slate-400 hover:text-teal-300 transition-colors">
                 Forgot password?
               </button>
+              <p className="text-xs text-slate-500">
+                Don&apos;t have an account?{' '}
+                <Link href="/signup/manager" className="text-teal-400 hover:text-teal-300 font-medium">Create one</Link>
+              </p>
             </div>
           </div>
         </div>

@@ -22,7 +22,7 @@ const managerNavItems = [
   { name: 'Policy',           href: '/policy-intelligence', icon: Leaf },
   { name: 'Recommendations',  href: '/recommendations', icon: Target },
   { name: 'Tree Engine',      href: '/tree-engine',     icon: Leaf },
-  { name: 'Team',             href: '/team-management', icon: Users },
+  { name: 'Team',             href: '/team',            icon: Users },
   { name: 'Settings',         href: '/settings',        icon: Settings },
 ];
 

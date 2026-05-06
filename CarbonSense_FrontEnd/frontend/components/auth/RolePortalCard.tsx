@@ -52,7 +52,7 @@ export default function RolePortalCard({
     <Link href={href} className="group block">
       <div
         className={`
-          relative p-6 rounded-2xl border border-slate-700/50
+          relative p-6 rounded-2xl border border-slate-700/50 h-full
           bg-gradient-to-br ${config.gradient}
           backdrop-blur-xl transition-all duration-300 ease-out
           group-hover:scale-[1.03] group-hover:shadow-2xl
@@ -85,8 +85,8 @@ export default function RolePortalCard({
               ${role === 'admin'
                 ? 'bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500/20'
                 : role === 'manager'
-                ? 'bg-teal-500/10 text-teal-400 group-hover:bg-teal-500/20'
-                : 'bg-sky-500/10 text-sky-400 group-hover:bg-sky-500/20'
+                  ? 'bg-teal-500/10 text-teal-400 group-hover:bg-teal-500/20'
+                  : 'bg-sky-500/10 text-sky-400 group-hover:bg-sky-500/20'
               }
             `}
           >
