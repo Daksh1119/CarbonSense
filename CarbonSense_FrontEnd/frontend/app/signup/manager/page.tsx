@@ -80,8 +80,8 @@ export default function ManagerSignupPage() {
     } catch { setErr('An unexpected error occurred.'); } finally { setLoading(false); }
   };
 
-  const inp = 'w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-xl text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400/30 transition-colors';
-  const lbl = 'block text-xs font-medium text-slate-400 mb-1';
+  const inp = 'w-full px-4 py-2.5 bg-slate-800/50 border border-slate-600/50 rounded-xl text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400/30 transition-colors';
+  const lbl = 'block text-sm font-medium text-slate-300 mb-1.5';
   const STEPS = ['Credentials', 'Profile & Company', 'Agreement'];
 
   return (
@@ -93,57 +93,57 @@ export default function ManagerSignupPage() {
       </div>
 
       {/* Left — Form */}
-      <div className="flex-1 flex items-center justify-center p-4">
-        <div className="relative z-10 w-full max-w-md">
-          <Link href="/login/manager" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white mb-3 transition-colors">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Manager Login
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="relative z-10 w-full max-w-lg">
+          <Link href="/login/manager" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white mb-4 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Back to Manager Login
           </Link>
 
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-5 shadow-2xl">
+          <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-8 shadow-2xl">
             {/* Header */}
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="p-2 bg-teal-500/10 border border-teal-500/20 rounded-xl">
-                <Building2 className="w-4 h-4 text-teal-400" />
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2.5 bg-teal-500/10 border border-teal-500/20 rounded-xl">
+                <Building2 className="w-5 h-5 text-teal-400" />
               </div>
               <div>
-                <h1 className="text-base font-bold text-white">Create Manager Account</h1>
-                <p className="text-[11px] text-slate-400">Set up your organization&apos;s carbon portal</p>
+                <h1 className="text-xl font-bold text-white">Create Manager Account</h1>
+                <p className="text-sm text-slate-400">Set up your organization&apos;s carbon portal</p>
               </div>
             </div>
 
             {/* Step indicators */}
-            <div className="flex items-center gap-0.5 mb-3">
+            <div className="flex items-center gap-1 mb-4">
               {STEPS.map((label, i) => {
                 const idx = i + 1; const active = step === idx; const done = step > idx;
                 return (
                   <div key={label} className="flex items-center flex-1">
-                    <div className="flex items-center gap-1">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 transition-all ${active ? 'bg-teal-500 text-white shadow shadow-teal-500/30' : done ? 'bg-teal-500/20 text-teal-400' : 'bg-slate-700/60 text-slate-500'}`}>
-                        {done ? <CheckCircle2 className="w-3 h-3" /> : idx}
+                    <div className="flex items-center gap-1.5">
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-all ${active ? 'bg-teal-500 text-white shadow shadow-teal-500/30' : done ? 'bg-teal-500/20 text-teal-400' : 'bg-slate-700/60 text-slate-500'}`}>
+                        {done ? <CheckCircle2 className="w-4 h-4" /> : idx}
                       </div>
-                      <span className={`text-[9px] font-medium hidden md:block ${active ? 'text-teal-300' : done ? 'text-slate-400' : 'text-slate-600'}`}>{label}</span>
+                      <span className={`text-xs font-medium hidden md:block ${active ? 'text-teal-300' : done ? 'text-slate-400' : 'text-slate-600'}`}>{label}</span>
                     </div>
-                    {i < STEPS.length - 1 && <div className={`flex-1 h-px mx-1 transition-colors ${done ? 'bg-teal-500/40' : 'bg-slate-700/50'}`} />}
+                    {i < STEPS.length - 1 && <div className={`flex-1 h-px mx-1.5 transition-colors ${done ? 'bg-teal-500/40' : 'bg-slate-700/50'}`} />}
                   </div>
                 );
               })}
             </div>
 
             {/* Progress bar */}
-            <div className="flex gap-1 mb-4">
+            <div className="flex gap-1.5 mb-5">
               {[1, 2, 3].map(s => (
-                <div key={s} className={`flex-1 h-0.5 rounded-full transition-all duration-500 ${s <= step ? 'bg-teal-500' : 'bg-slate-700/60'}`} />
+                <div key={s} className={`flex-1 h-1 rounded-full transition-all duration-500 ${s <= step ? 'bg-teal-500' : 'bg-slate-700/60'}`} />
               ))}
             </div>
 
-            {err && <div className="mb-3 p-2.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-400">{err}</div>}
+            {err && <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-sm text-red-400">{err}</div>}
 
             {/* ── STEP 1 — Credentials ── */}
             {step === 1 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-teal-400 mb-1"><Lock className="w-3.5 h-3.5" /><span className="text-xs font-semibold">Account Credentials</span></div>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-teal-400 mb-2"><Lock className="w-4 h-4" /><span className="text-sm font-semibold">Account Credentials</span></div>
                 <GoogleSignInButton onClick={async () => { try { await signInWithGoogle(); } catch { setErr('Google sign-up failed.'); } }} label="Sign up with Google" />
-                <div className="flex items-center gap-2"><div className="flex-1 h-px bg-slate-700/50" /><span className="text-[10px] uppercase tracking-wider text-slate-500">or email</span><div className="flex-1 h-px bg-slate-700/50" /></div>
+                <div className="flex items-center gap-3"><div className="flex-1 h-px bg-slate-700/50" /><span className="text-xs uppercase tracking-wider text-slate-500">or email</span><div className="flex-1 h-px bg-slate-700/50" /></div>
                 <div>
                   <label className={lbl}>Work Email *</label>
                   <div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" /><input id="su-email" type="email" value={f.email} onChange={e => set('email', e.target.value)} placeholder="you@company.com" className={`${inp} pl-9`} /></div>
@@ -155,16 +155,16 @@ export default function ManagerSignupPage() {
                 <div>
                   <label className={lbl}>Confirm Password *</label>
                   <div className="relative"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" /><input id="su-cpw" type={showCpw ? 'text' : 'password'} value={f.confirm} onChange={e => set('confirm', e.target.value)} placeholder="••••••••" className={`${inp} pl-9 pr-9`} /><button type="button" onClick={() => setShowCpw(!showCpw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300">{showCpw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button></div>
-                  {f.confirm && f.password !== f.confirm && <p className="text-[11px] text-red-400 mt-1">Passwords do not match.</p>}
+                  {f.confirm && f.password !== f.confirm && <p className="text-xs text-red-400 mt-1">Passwords do not match.</p>}
                 </div>
               </div>
             )}
 
             {/* ── STEP 2 — Profile & Company ── */}
             {step === 2 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-teal-400 mb-1"><User className="w-3.5 h-3.5" /><span className="text-xs font-semibold">Your Details</span></div>
-                <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-teal-400 mb-2"><User className="w-4 h-4" /><span className="text-sm font-semibold">Your Details</span></div>
+                <div className="grid grid-cols-2 gap-3">
                   <div><label className={lbl}>First Name *</label><input id="su-fn" value={f.firstName} onChange={e => set('firstName', e.target.value)} placeholder="Jane" className={inp} /></div>
                   <div><label className={lbl}>Last Name *</label><input id="su-ln" value={f.lastName} onChange={e => set('lastName', e.target.value)} placeholder="Doe" className={inp} /></div>
                 </div>
@@ -177,11 +177,11 @@ export default function ManagerSignupPage() {
                   </div>
                 </div>
 
-                <div className="border-t border-slate-700/40 pt-2">
-                  <div className="flex items-center gap-2 text-teal-400 mb-2"><Building2 className="w-3.5 h-3.5" /><span className="text-xs font-semibold">Company Details</span></div>
-                  <div className="space-y-2">
+                <div className="border-t border-slate-700/40 pt-3">
+                  <div className="flex items-center gap-2 text-teal-400 mb-2"><Building2 className="w-4 h-4" /><span className="text-sm font-semibold">Company Details</span></div>
+                  <div className="space-y-3">
                     <div><label className={lbl}>Company / Organization Name *</label><input id="su-co" value={f.company} onChange={e => set('company', e.target.value)} placeholder="Acme Corp" className={inp} /></div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-3">
                       <div><label className={lbl}>Industry</label><select id="su-ind" value={f.industry} onChange={e => set('industry', e.target.value)} className={inp}><option value="">Select...</option>{INDUSTRIES.map(i => <option key={i} value={i}>{i}</option>)}</select></div>
                       <div><label className={lbl}>Company Size</label><select id="su-sz" value={f.size} onChange={e => set('size', e.target.value)} className={inp}><option value="">Select...</option>{COMPANY_SIZES.map(s => <option key={s} value={s}>{s} emp.</option>)}</select></div>
                     </div>
@@ -193,54 +193,54 @@ export default function ManagerSignupPage() {
 
             {/* ── STEP 3 — Consent Agreement ── */}
             {step === 3 && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-teal-400 mb-1">
-                  <Shield className="w-3.5 h-3.5" /><span className="text-xs font-semibold">Manager Agreement</span>
-                  <span className="ml-auto text-[9px] text-slate-500 bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded-full">One-time only</span>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-teal-400 mb-2">
+                  <Shield className="w-4 h-4" /><span className="text-sm font-semibold">Manager Agreement</span>
+                  <span className="ml-auto text-xs text-slate-500 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-full">One-time only</span>
                 </div>
-                <div className="h-40 overflow-y-auto bg-slate-800/40 border border-slate-700/50 rounded-xl p-3 space-y-2.5">
+                <div className="h-48 overflow-y-auto bg-slate-800/40 border border-slate-700/50 rounded-xl p-4 space-y-3">
                   {AGREEMENT_SECTIONS.map(s => (
                     <div key={s.title}>
-                      <h3 className="text-[10px] font-semibold text-teal-300 mb-0.5">{s.title}</h3>
-                      <p className="text-[10px] text-slate-300 leading-relaxed">{s.content}</p>
+                      <h3 className="text-xs font-semibold text-teal-300 mb-1">{s.title}</h3>
+                      <p className="text-xs text-slate-300 leading-relaxed">{s.content}</p>
                     </div>
                   ))}
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {CHECKBOXES.map(cb => (
-                    <label key={cb.id} className="flex items-start gap-2.5 cursor-pointer group">
+                    <label key={cb.id} className="flex items-start gap-3 cursor-pointer group">
                       <div className="mt-0.5 flex-shrink-0">
                         <input id={cb.id} type="checkbox" checked={!!checked[cb.id]} onChange={e => setChecked(p => ({ ...p, [cb.id]: e.target.checked }))} className="sr-only" />
-                        <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all ${checked[cb.id] ? 'bg-teal-500 border-teal-500' : 'border-slate-500 group-hover:border-teal-400'}`}>
-                          {checked[cb.id] && <CheckCircle2 className="w-3 h-3 text-white" />}
+                        <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${checked[cb.id] ? 'bg-teal-500 border-teal-500' : 'border-slate-500 group-hover:border-teal-400'}`}>
+                          {checked[cb.id] && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                         </div>
                       </div>
-                      <span className="text-xs text-slate-200">{cb.label}</span>
+                      <span className="text-sm text-slate-200">{cb.label}</span>
                     </label>
                   ))}
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Digital Signature <span className="text-slate-500 font-normal">(type your full name)</span></label>
-                  <input id="su-sig" type="text" value={sig} onChange={e => setSig(e.target.value)} placeholder="e.g. Jane Doe" className="w-full px-3 py-2.5 bg-slate-800/50 border border-slate-600/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400/30 font-serif italic" />
+                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Digital Signature <span className="text-slate-500 font-normal">(type your full name)</span></label>
+                  <input id="su-sig" type="text" value={sig} onChange={e => setSig(e.target.value)} placeholder="e.g. Jane Doe" className="w-full px-4 py-3 bg-slate-800/50 border border-slate-600/50 rounded-xl text-white text-base placeholder:text-slate-500 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400/30 font-serif italic" />
                 </div>
               </div>
             )}
 
             {/* Navigation */}
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex items-center justify-between mt-6">
               {step > 1
-                ? <button onClick={() => { setErr(''); setStep(s => s - 1); }} className="flex items-center gap-1 px-3 py-2 text-xs text-slate-300 border border-slate-600 rounded-xl hover:bg-slate-800 transition-all"><ArrowLeft className="w-3.5 h-3.5" />Back</button>
+                ? <button onClick={() => { setErr(''); setStep(s => s - 1); }} className="flex items-center gap-1.5 px-4 py-2.5 text-sm text-slate-300 border border-slate-600 rounded-xl hover:bg-slate-800 transition-all"><ArrowLeft className="w-4 h-4" />Back</button>
                 : <div />}
               {step < 3
-                ? <button id={`su-next-${step}`} onClick={() => { setErr(''); setStep(s => s + 1); }} disabled={!canNext()} className="flex items-center gap-1 px-4 py-2 text-xs font-semibold bg-teal-500 text-white rounded-xl hover:bg-teal-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow shadow-teal-500/20 active:scale-[0.98]">
-                    Continue <ArrowRight className="w-3.5 h-3.5" />
+                ? <button id={`su-next-${step}`} onClick={() => { setErr(''); setStep(s => s + 1); }} disabled={!canNext()} className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold bg-teal-500 text-white rounded-xl hover:bg-teal-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow shadow-teal-500/20 active:scale-[0.98]">
+                    Continue <ArrowRight className="w-4 h-4" />
                   </button>
-                : <button id="su-submit" onClick={handleSubmit} disabled={!canSubmit} className={`flex items-center gap-1 px-4 py-2 text-xs font-semibold rounded-xl transition-all ${canSubmit ? 'bg-teal-500 text-white hover:bg-teal-400 shadow shadow-teal-500/25 active:scale-[0.98]' : 'bg-slate-700 text-slate-400 cursor-not-allowed'}`}>
-                    {loading ? <span className="flex items-center gap-1.5"><div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />Creating...</span> : 'Complete Registration'}
+                : <button id="su-submit" onClick={handleSubmit} disabled={!canSubmit} className={`flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold rounded-xl transition-all ${canSubmit ? 'bg-teal-500 text-white hover:bg-teal-400 shadow shadow-teal-500/25 active:scale-[0.98]' : 'bg-slate-700 text-slate-400 cursor-not-allowed'}`}>
+                    {loading ? <span className="flex items-center gap-2"><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Creating...</span> : 'Complete Registration'}
                   </button>}
             </div>
 
-            <p className="text-center text-xs text-slate-500 mt-3">
+            <p className="text-center text-sm text-slate-500 mt-4">
               Already have an account?{' '}
               <Link href="/login/manager" className="text-teal-400 hover:text-teal-300 font-medium">Sign in</Link>
             </p>
@@ -249,28 +249,28 @@ export default function ManagerSignupPage() {
       </div>
 
       {/* Right — Trust panel */}
-      <div className="hidden lg:flex w-80 flex-col justify-center p-8 bg-slate-900/30 border-l border-slate-800/50">
-        <div className="space-y-6">
+      <div className="hidden lg:flex w-96 flex-col justify-center p-10 bg-slate-900/30 border-l border-slate-800/50">
+        <div className="space-y-8">
           <div>
-            <h2 className="text-lg font-bold text-white mb-2">Join the Platform</h2>
-            <p className="text-xs text-slate-400 leading-relaxed">Set up your organization&apos;s carbon intelligence hub. Track emissions, manage your team, and meet compliance obligations.</p>
+            <h2 className="text-xl font-bold text-white mb-3">Join the Platform</h2>
+            <p className="text-sm text-slate-400 leading-relaxed">Set up your organization&apos;s carbon intelligence hub. Track emissions, manage your team, and meet compliance obligations.</p>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {[{ icon: ShieldCheck, label: 'SOC 2 compliant infrastructure' }, { icon: Award, label: 'ISO 14064 methodology aligned' }, { icon: CheckCircle, label: 'GDPR-ready data processing' }].map(item => (
-              <div key={item.label} className="flex items-center gap-2.5"><div className="p-1.5 bg-teal-500/10 rounded-lg"><item.icon className="w-3.5 h-3.5 text-teal-400" /></div><span className="text-xs text-slate-300">{item.label}</span></div>
+              <div key={item.label} className="flex items-center gap-3"><div className="p-2 bg-teal-500/10 rounded-lg"><item.icon className="w-4 h-4 text-teal-400" /></div><span className="text-sm text-slate-300">{item.label}</span></div>
             ))}
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {[{ n: '1', t: 'Create your account' }, { n: '2', t: 'Add personal & company details' }, { n: '3', t: 'Sign agreement & start tracking' }].map(item => (
-              <div key={item.n} className="flex items-start gap-2.5">
-                <div className="w-5 h-5 bg-teal-500/10 border border-teal-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span className="text-[10px] font-bold text-teal-400">{item.n}</span></div>
-                <p className="text-xs text-slate-400">{item.t}</p>
+              <div key={item.n} className="flex items-start gap-3">
+                <div className="w-6 h-6 bg-teal-500/10 border border-teal-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span className="text-xs font-bold text-teal-400">{item.n}</span></div>
+                <p className="text-sm text-slate-400">{item.t}</p>
               </div>
             ))}
           </div>
-          <div className="p-3 bg-teal-500/5 border border-teal-500/15 rounded-xl">
-            <p className="text-[11px] text-teal-300/80 leading-relaxed">&ldquo;CarbonSense gives us the visibility we need to make data-driven decisions about our carbon reduction strategy.&rdquo;</p>
-            <p className="text-[11px] text-slate-500 mt-1.5">— CarbonSense Platform</p>
+          <div className="p-4 bg-teal-500/5 border border-teal-500/15 rounded-xl">
+            <p className="text-xs text-teal-300/80 leading-relaxed">&ldquo;CarbonSense gives us the visibility we need to make data-driven decisions about our carbon reduction strategy.&rdquo;</p>
+            <p className="text-xs text-slate-500 mt-2">— CarbonSense Platform</p>
           </div>
         </div>
       </div>
