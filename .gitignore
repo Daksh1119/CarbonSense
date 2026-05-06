@@ -35,6 +35,9 @@ Thumbs.db
 supabase/.temp/
 supabase/migrations_backup/
 
+# Local scratch folders
+_temp_clear_repo/
+
 # Local training artifacts (kept outside git; used in Colab/external training)
 models/*.pt
 models/*.pth
